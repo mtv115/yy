@@ -1,0 +1,61 @@
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<!-- Кнопка бронирования -->
+<button onclick="startBooking(1)" class="btn btn-success btn-block">Забронировать это помещение</button>
+
+<script>
+// Запуск бронирования
+function startBooking(propertyId) {
+  if (!isLoggedIn) {
+    alert('Пожалуйста, войдите или зарегистрируйтесь');
+    window.location.href = 'user-login.html';
+    return;
+  }
+
+  // Модальное окно договора
+  let modalHTML = `
+  <div style="position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.7); z-index:99999; display:flex; align-items:center; justify-content:center;">
+    <div style="background:white; padding:30px; max-width:600px; border-radius:12px;">
+      <h3>Договор аренды №APN-${propertyId}-2026</h3>
+      <p>ТОО "APN-Profit Limited" • Арендатор: ${userEmail}</p>
+      <button onclick="generateContractPDF()" class="btn btn-primary">Сформировать PDF-договор</button>
+      <button onclick="sendToEmail()" class="btn btn-info">Отправить на почту</button>
+      <button onclick="signWithEGov()" class="btn btn-success">Подписать через eGov ЭЦП</button>
+      <button onclick="this.closest('.modal').remove()" class="btn btn-default">Закрыть</button>
+    </div>
+  </div>`;
+  const modal = document.createElement('div');
+  modal.className = 'modal';
+  modal.innerHTML = modalHTML;
+  document.body.appendChild(modal);
+}
+
+function generateContractPDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  doc.setFontSize(18);
+  doc.text('ДОГОВОР АРЕНДЫ', 70, 20);
+  doc.setFontSize(12);
+  doc.text('ТОО "APN-Profit Limited"', 20, 40);
+  doc.text(`Арендатор: ${userEmail}`, 20, 50);
+  doc.text('Объект: 1-комн. квартира 45 м², Караганда', 20, 60);
+  doc.text('Срок: 12 месяцев • Цена: 120 000 ₸/мес.', 20, 70);
+  doc.text('Дата: ' + new Date().toLocaleDateString('ru-RU'), 20, 90);
+  doc.save('dogovor_apn.pdf');
+  alert('✅ PDF-договор скачан!');
+}
+
+function sendToEmail() {
+  alert(`✅ Договор отправлен на вашу почту: ${userEmail}\n(симуляция отправки)`);
+}
+
+function signWithEGov() {
+  if (confirm('Подключение к eGov ЭЦП...\n(имитация NCALayer / eGov Mobile)')) {
+    setTimeout(() => {
+      alert('✅ Договор успешно подписан ЭЦП!\nАренда активирована. Поздравляем!');
+      // Можно добавить в "Мои аренды"
+      window.location.href = 'my-rentals.html';
+    }, 1200);
+  }
+}
+</script>

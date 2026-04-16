@@ -1,0 +1,25 @@
+{% extends "layout.html" %}
+
+{% block title %}Редактировать цену{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 600px; margin-top: 50px;">
+    <div class="card">
+        <div class="card-header bg-warning">
+            <h3 class="mb-0">Редактирование цены</h3>
+        </div>
+        <div class="card-body">
+            <h5>{{ listing.title }}</h5>
+            <p>Текущая цена: <strong>{{ listing.price }} ₸</strong></p>
+            <form method="POST">
+                <div class="form-group">
+                    <label for="price">Новая цена (₸)</label>
+                    <input type="number" name="price" id="price" class="form-control" value="{{ listing.price }}" required>
+                </div>
+                <button type="submit" class="btn btn-primary mt-3">Сохранить</button>
+                <a href="{{ url_for('dashboard') }}" class="btn btn-secondary mt-3">Отмена</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,511 @@
+{% extends "layout.html" %}
+
+{% block title %}Все помещения в аренду{% endblock %}
+
+{% block extra_css %}
+<style>
+    .property-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+        gap: 25px;
+        margin-bottom: 40px;
+    }
+    .property-card {
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        transition: transform 0.2s;
+        display: flex;
+        flex-direction: column;
+        cursor: pointer;
+    }
+    .property-card:hover {
+        transform: translateY(-5px);
+    }
+    .property-card img {
+        width: 100%;
+        height: 210px;
+        object-fit: cover;
+    }
+    .property-body {
+        padding: 16px;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+    }
+    .property-type {
+        display: inline-block;
+        padding: 5px 14px;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 10px;
+    }
+    .property-title {
+        font-size: 16px;
+        font-weight: 600;
+        margin: 0 0 8px 0;
+        line-height: 1.3;
+    }
+    .property-address {
+        color: #666;
+        font-size: 14px;
+        margin-bottom: 12px;
+    }
+    .property-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 10px;
+    }
+    .area {
+        font-weight: 500;
+        color: #333;
+    }
+    .price {
+        font-size: 19px;
+        font-weight: 700;
+        color: #1e63e9;
+    }
+    .heart {
+        font-size: 24px;
+        cursor: pointer;
+        color: #00bfff;
+        transition: color 0.3s;
+    }
+    .heart.liked {
+        color: #e91e63;
+    }
+    .rent-btn {
+        margin-top: 15px;
+        padding: 12px 20px;
+        background: linear-gradient(135deg, #1e63e9, #f06292);
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s;
+        width: calc(100% - 32px);
+        margin: 0 16px 16px 16px;
+    }
+    .rent-btn:hover {
+        background: linear-gradient(135deg, #c2185b, #1e63e9);
+        transform: translateY(-2px);
+    }
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.65);
+        align-items: center;
+        justify-content: center;
+    }
+    .modal-content {
+        background: white;
+        padding: 35px 40px;
+        border-radius: 16px;
+        width: 100%;
+        max-width: 500px;
+        text-align: center;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+        position: relative;
+    }
+    .close-modal {
+        position: absolute;
+        top: 15px;
+        right: 20px;
+        font-size: 28px;
+        cursor: pointer;
+        color: #999;
+    }
+    .btn-filter {
+        background: #6c757d;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+        margin: 5px;
+        transition: all 0.3s;
+    }
+    .btn-filter.active {
+        background: #1e63e9;
+    }
+    .btn-filter:hover {
+        background: #0056b3;
+        transform: translateY(-2px);
+    }
+    .pagination {
+        margin: 30px 0;
+        display: inline-block;
+        padding-left: 0;
+        border-radius: 4px;
+    }
+    .pagination > li {
+        display: inline;
+    }
+    .pagination > li > a,
+    .pagination > li > span {
+        position: relative;
+        float: left;
+        padding: 8px 16px;
+        margin-left: -1px;
+        line-height: 1.42857143;
+        color: #1e63e9;
+        text-decoration: none;
+        background-color: #fff;
+        border: 1px solid #ddd;
+        cursor: pointer;
+    }
+    .pagination > .active > a {
+        background-color: #1e63e9;
+        color: white;
+        border-color: #1e63e9;
+    }
+    .filter-section {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 12px;
+        margin-bottom: 30px;
+    }
+    .no-results {
+        text-align: center;
+        padding: 50px;
+        background: #f9f9f9;
+        border-radius: 12px;
+        margin: 30px 0;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<header class="page-header" style="background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url({{ url_for('static', filename='assets/img/помещенияфон.jpg') }}); background-size: cover; color: white; padding: 70px 0;">
+    <div class="container text-center">
+        <h1>Все помещения в аренду</h1>
+        <p>• Караганда • {{ total_count }} актуальных объектов</p>
+    </div>
+</header>
+
+<main>
+    <div class="container">
+        <div class="filter-section">
+            <div class="text-center">
+                <button class="btn-filter {% if not request.args.get('type') %}active{% endif %}" data-type="all">Все помещения</button>
+                <button class="btn-filter {% if request.args.get('type') == 'apartment' %}active{% endif %}" data-type="apartment">Квартиры</button>
+                <button class="btn-filter {% if request.args.get('type') == 'office' %}active{% endif %}" data-type="office">Офисы</button>
+                <button class="btn-filter {% if request.args.get('type') == 'retail' %}active{% endif %}" data-type="retail">Торговые помещения</button>
+                <button class="btn-filter {% if request.args.get('type') == 'warehouse' %}active{% endif %}" data-type="warehouse">Склады</button>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-3">
+                <div class="sidebar">
+                    <h5>Фильтры</h5>
+                    <form method="GET" action="{{ url_for('property_list') }}" id="filter-form">
+                        <div class="form-group">
+                            <label>Город</label>
+                            <select class="form-control" name="city">
+                                <option value="">Все города</option>
+                                <option value="Караганда" {% if request.args.get('city') == 'Караганда' %}selected{% endif %}>Караганда</option>
+                                <option value="Астана" {% if request.args.get('city') == 'Астана' %}selected{% endif %}>Астана</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Тип помещения</label>
+                            <select class="form-control" name="type">
+                                <option value="">Все типы</option>
+                                <option value="apartment" {% if request.args.get('type') == 'apartment' %}selected{% endif %}>Квартира</option>
+                                <option value="office" {% if request.args.get('type') == 'office' %}selected{% endif %}>Офис</option>
+                                <option value="retail" {% if request.args.get('type') == 'retail' %}selected{% endif %}>Торговое помещение</option>
+                                <option value="warehouse" {% if request.args.get('type') == 'warehouse' %}selected{% endif %}>Склад</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Цена (₸/месяц)</label>
+                            <div class="row">
+                                <div class="col-xs-6"><input type="number" name="price_min" class="form-control" placeholder="От" value="{{ request.args.get('price_min', '') }}"></div>
+                                <div class="col-xs-6"><input type="number" name="price_max" class="form-control" placeholder="До" value="{{ request.args.get('price_max', '') }}"></div>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Площадь (м²)</label>
+                            <div class="row">
+                                <div class="col-xs-6"><input type="number" name="area_min" class="form-control" placeholder="От" value="{{ request.args.get('area_min', '') }}"></div>
+                                <div class="col-xs-6"><input type="number" name="area_max" class="form-control" placeholder="До" value="{{ request.args.get('area_max', '') }}"></div>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">Применить фильтры</button>
+                        <a href="{{ url_for('property_list') }}" class="btn btn-default btn-block" style="margin-top: 10px;">Сбросить фильтры</a>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-md-9">
+                {% if listings %}
+                <div class="property-grid">
+                    {% for listing in listings %}
+                    <div class="property-card" data-type="{{ listing.type }}" data-id="{{ listing.id }}">
+                        <img src="{{ listing.image_url or url_for('static', filename='assets/img/default-house.jpg') }}" alt="{{ listing.title }}">
+                        <div class="property-body">
+                            <span class="property-type" style="background:
+                                {% if listing.type == 'apartment' %}#4caf50
+                                {% elif listing.type == 'office' %}#2196f3
+                                {% elif listing.type == 'retail' %}#ff9800
+                                {% else %}#9c27b0{% endif %}; color:white;">
+                                {% if listing.type == 'apartment' %}Квартира
+                                {% elif listing.type == 'office' %}Офис
+                                {% elif listing.type == 'retail' %}Торговое
+                                {% else %}Склад{% endif %}
+                            </span>
+                            <h4 class="property-title">{{ listing.title }}</h4>
+                            <p class="property-address">{{ listing.city }}, {{ listing.address }}</p>
+                            <div class="property-footer">
+                                <span class="area">{{ listing.area }} м²</span>
+                                <span class="price">{{ listing.price }} ₸</span>
+                                <span class="heart {% if listing.id in favorites %}liked{% endif %}" onclick="event.stopPropagation(); toggleFavorite(this, {{ listing.id }})">♥</span>
+                            </div>
+                        </div>
+                        <button onclick="event.stopPropagation(); showRentModal({{ listing.id }})" class="rent-btn">Арендовать</button>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Исправленная пагинация -->
+                {% set args = request.args.to_dict() %}
+                {% set _ = args.pop('page', None) %}
+                <div class="text-center">
+                    <ul class="pagination">
+                        {% if pagination.has_prev %}
+                        <li><a href="{{ url_for('property_list', page=pagination.prev_num, **args) }}">«</a></li>
+                        {% else %}
+                        <li class="disabled"><span>«</span></li>
+                        {% endif %}
+
+                        {% for page_num in pagination.iter_pages() %}
+                            {% if page_num %}
+                                {% if page_num != pagination.page %}
+                                    <li><a href="{{ url_for('property_list', page=page_num, **args) }}">{{ page_num }}</a></li>
+                                {% else %}
+                                    <li class="active"><span>{{ page_num }}</span></li>
+                                {% endif %}
+                            {% else %}
+                                <li class="disabled"><span>...</span></li>
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if pagination.has_next %}
+                        <li><a href="{{ url_for('property_list', page=pagination.next_num, **args) }}">»</a></li>
+                        {% else %}
+                        <li class="disabled"><span>»</span></li>
+                        {% endif %}
+                    </ul>
+                </div>
+                {% else %}
+                <div class="no-results">
+                    <i class="fa fa-search" style="font-size: 48px; color: #ccc;"></i>
+                    <h3>Ничего не найдено</h3>
+                    <p>Попробуйте изменить параметры поиска или сбросить фильтры</p>
+                    <a href="{{ url_for('property_list') }}" class="btn btn-primary">Сбросить фильтры</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</main>
+
+<!-- Модальные окна -->
+<div id="authModal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeModal('authModal')">&times;</span>
+        <h3>Хотите арендовать это помещение?</h3>
+        <p>Для подачи заявки необходимо войти в аккаунт или зарегистрироваться</p>
+        <button onclick="goToLogin()" class="modal-button login">Войти в аккаунт</button>
+        <button onclick="goToRegister()" class="modal-button register">Зарегистрироваться</button>
+    </div>
+</div>
+
+<div id="bookingModal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal" onclick="closeModal('bookingModal')">&times;</span>
+        <h3>Оформление аренды</h3>
+        <form id="bookingForm">
+            <div class="form-group">
+                <label>Ваше полное имя *</label>
+                <input type="text" id="full_name" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Email *</label>
+                <input type="email" id="email" class="form-control" placeholder="На этот адрес придёт договор" required>
+            </div>
+            <div class="form-group">
+                <label>Контактный телефон *</label>
+                <input type="tel" id="phone" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Желаемая дата встречи *</label>
+                <input type="datetime-local" id="meeting_date" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label>Комментарий</label>
+                <textarea id="comment" class="form-control" rows="3"></textarea>
+            </div>
+            <button type="submit" class="modal-button submit">Отправить заявку</button>
+        </form>
+    </div>
+</div>
+
+<script>
+    function showNotification(message, type) {
+        const notification = document.createElement('div');
+        notification.style.position = 'fixed';
+        notification.style.top = '20px';
+        notification.style.right = '20px';
+        notification.style.padding = '15px 25px';
+        notification.style.backgroundColor = type === 'success' ? '#4caf50' : '#2196f3';
+        notification.style.color = 'white';
+        notification.style.borderRadius = '8px';
+        notification.style.zIndex = '9999';
+        notification.style.boxShadow = '0 4px 15px rgba(0,0,0,0.2)';
+        notification.textContent = message;
+        document.body.appendChild(notification);
+        setTimeout(() => notification.remove(), 3000);
+    }
+
+    function toggleFavorite(element, listingId) {
+        event.preventDefault();
+        event.stopPropagation();
+        {% if session.user_id %}
+            fetch('/toggle-favorite/' + listingId, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' }
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    if (data.action === 'added') {
+                        element.classList.add('liked');
+                        showNotification('Добавлено в избранное!', 'success');
+                    } else {
+                        element.classList.remove('liked');
+                        showNotification('Удалено из избранного', 'info');
+                    }
+                } else {
+                    showNotification('Ошибка: ' + data.message, 'error');
+                }
+            })
+            .catch(() => showNotification('Ошибка сервера', 'error'));
+        {% else %}
+            showNotification('Войдите, чтобы добавить в избранное', 'warning');
+        {% endif %}
+    }
+
+    let currentListingId = null;
+    function showRentModal(listingId) {
+        currentListingId = listingId;
+        {% if session.user_id %}
+            document.getElementById('bookingModal').style.display = 'flex';
+        {% else %}
+            document.getElementById('authModal').style.display = 'flex';
+        {% endif %}
+    }
+
+    function closeModal(modalId) {
+        document.getElementById(modalId).style.display = 'none';
+    }
+
+    function goToLogin() {
+        localStorage.setItem('redirectAfterLogin', currentListingId);
+        window.location.href = "{{ url_for('login') }}";
+    }
+    function goToRegister() {
+        localStorage.setItem('redirectAfterRegister', currentListingId);
+        window.location.href = "{{ url_for('register') }}";
+    }
+
+    document.getElementById('bookingForm').addEventListener('submit', async function(e) {
+        e.preventDefault();
+        const fullName = document.getElementById('full_name').value;
+        const email = document.getElementById('email').value;
+        const phone = document.getElementById('phone').value;
+        const meetingDate = document.getElementById('meeting_date').value;
+        const comment = document.getElementById('comment').value;
+
+        const response = await fetch('{{ url_for("submit_booking") }}', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                listing_id: currentListingId,
+                full_name: fullName,
+                email: email,
+                phone: phone,
+                meeting_date: meetingDate,
+                comment: comment
+            })
+        });
+        const data = await response.json();
+        if (data.success) {
+            showNotification(data.message, 'success');
+            closeModal('bookingModal');
+            document.getElementById('bookingForm').reset();
+        } else {
+            showNotification('Ошибка: ' + data.message, 'error');
+        }
+    });
+
+    window.onclick = function(event) {
+        const authModal = document.getElementById('authModal');
+        const bookingModal = document.getElementById('bookingModal');
+        if (event.target === authModal) closeModal('authModal');
+        if (event.target === bookingModal) closeModal('bookingModal');
+    }
+
+    // Фильтрация
+    document.querySelectorAll('.btn-filter').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault();
+            const type = this.getAttribute('data-type');
+            const url = new URL(window.location.href);
+            if (type === 'all') {
+                url.searchParams.delete('type');
+            } else {
+                url.searchParams.set('type', type);
+            }
+            url.searchParams.set('page', '1');
+            window.location.href = url.toString();
+        });
+    });
+
+    const filterForm = document.getElementById('filter-form');
+    if (filterForm) {
+        filterForm.addEventListener('submit', function() {
+            if (!this.querySelector('input[name="page"]')) {
+                const pageInput = document.createElement('input');
+                pageInput.type = 'hidden';
+                pageInput.name = 'page';
+                pageInput.value = '1';
+                this.appendChild(pageInput);
+            }
+        });
+    }
+
+    document.querySelectorAll('.property-card').forEach(card => {
+        card.addEventListener('click', function(e) {
+            if (e.target.classList.contains('heart') || e.target.classList.contains('rent-btn') || e.target.closest('.heart') || e.target.closest('.rent-btn')) {
+                return;
+            }
+            const listingId = this.getAttribute('data-id');
+            if (listingId) {
+                showRentModal(parseInt(listingId));
+            }
+        });
+    });
+</script>
+{% endblock %}

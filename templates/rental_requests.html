@@ -1,0 +1,29 @@
+{% extends "layout.html" %}
+
+{% block title %}Заявки на аренду{% endblock %}
+
+{% block content %}
+<div class="container" style="margin-top: 40px;">
+    <h1>Заявки на аренду (из формы бронирования)</h1>
+    <table class="table table-bordered table-striped">
+        <thead>
+            <tr><th>ID</th><th>Дата</th><th>Пользователь</th><th>Объявление</th><th>ФИО</th><th>Телефон</th><th>Email</th><th>Желаемая дата встречи</th><th>Статус</th></tr>
+        </thead>
+        <tbody>
+            {% for req in requests %}
+            <tr>
+                <td>{{ req.id }}</td>
+                <td>{{ req.created_at.strftime('%d.%m.%Y %H:%M') if req.created_at else '' }}</td>
+                <td>{{ req.username }}</td>
+                <td><a href="{{ url_for('listing', id=req.listing_id) }}">{{ req.title }}</a></td>
+                <td>{{ req.full_name }}</td>
+                <td>{{ req.phone }}</td>
+                <td>{{ req.email }}</td>
+                <td>{{ req.meeting_date.strftime('%d.%m.%Y %H:%M') if req.meeting_date else '' }}</td>
+                <td>{{ req.status }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

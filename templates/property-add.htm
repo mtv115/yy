@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>APN-Profit Limited | Добавить новое помещение</title>
+
+    <link href="assets/css/app.min.css" rel="stylesheet">
+    <link href="assets/css/custom.css" rel="stylesheet">
+</head>
+<body>
+
+    <!-- Navigation bar -->
+
+    <main>
+        <div class="container">
+            <h1>Добавить коммерческое помещение</h1>
+            <p class="text-muted">Заполните информацию об объекте. После модерации администратором оно появится в каталоге.</p>
+
+            <form class="form-horizontal" action="#" method="post" enctype="multipart/form-data">
+
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">Название помещения</label>
+                    <div class="col-sm-9">
+                        <input type="text" class="form-control" placeholder="Например: Офис 85 м² в бизнес-центре" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">Город</label>
+                    <div class="col-sm-9">
+                        <select class="form-control" required>
+                            <option value="Karaganda">Караганда</option>
+                            <option value="Astana">Астана</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">Адрес</label>
+                    <div class="col-sm-9">
+                        <input type="text" class="form-control" placeholder="Улица, дом" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">Тип помещения</label>
+                    <div class="col-sm-9">
+                        <select class="form-control" required>
+                            <option value="office">Офис</option>
+                            <option value="retail">Торговое помещение</option>
+                            <option value="warehouse">Склад</option>
+                            <option value="food">Помещение под общепит</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">Площадь (м²)</label>
+                    <div class="col-sm-9">
+                        <input type="number" class="form-control" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">Цена за месяц (₸)</label>
+                    <div class="col-sm-9">
+                        <input type="number" class="form-control" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">Описание</label>
+                    <div class="col-sm-9">
+                        <textarea class="form-control" rows="6" placeholder="Подробное описание помещения..."></textarea>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="col-sm-3 control-label">Загрузить фото</label>
+                    <div class="col-sm-9">
+                        <input type="file" multiple accept="image/*">
+                        <small class="text-muted">Можно загрузить до 5 фотографий</small>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <div class="col-sm-offset-3 col-sm-9">
+                        <button type="submit" class="btn btn-primary">Опубликовать помещение</button>
+                        <button type="reset" class="btn btn-default">Очистить</button>
+                    </div>
+                </div>
+
+            </form>
+        </div>
+    </main>
+
+    <!-- Footer -->
+
+    <script src="assets/js/app.min.js"></script>
+</body>
+</html>

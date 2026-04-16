@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Личный кабинет</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <h1>Мои объявления</h1>
+    <a href="{{ url_for('add_listing') }}">+ Добавить объявление</a>
+    
+    {% for listing in listings %}
+    <div>
+        <h3>{{ listing.title }}</h3>
+        <p>{{ listing.price }} ₽</p>
+        <a href="{{ url_for('listing', id=listing.id) }}">Смотреть</a>
+    </div>
+    {% endfor %}
+</body>
+</html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}APN-Profit Limited{% endblock %}</title>
+    
+    <link href="{{ url_for('static', filename='assets/css/app.min.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='assets/css/custom.css') }}" rel="stylesheet">
+    <link href='http://fonts.googleapis.com/css?family=Oswald:100,300,400,500,600,800|Open+Sans:300,400,500,600,700,800|Montserrat:400,700' rel='stylesheet' type='text/css'>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="nav-on-header">
+    <nav class="navbar">
+        <div class="container">
+            <div class="pull-left">
+                <a class="navbar-toggle" href="#" data-toggle="offcanvas"><i class="ti-menu"></i></a>
+                <div class="logo-wrapper">
+                    <a class="logo" href="{{ url_for('home') }}">
+                        <img src="{{ url_for('static', filename='assets/img/logo.png') }}" alt="APN-Profit Limited">
+                    </a>
+                    <a class="logo-alt" href="{{ url_for('home') }}">
+                        <img src="{{ url_for('static', filename='assets/img/logo-alt.png') }}" alt="APN-Profit Limited">
+                    </a>
+                </div>
+            </div>
+            
+            <!-- User account - ЭТОТ БЛОК БУДЕТ НА ВСЕХ СТРАНИЦАХ -->
+            <div class="pull-right user-login">
+                {% if session.username %}
+                    <span style="color: white; margin-right: 10px;">Привет, {{ session.username }}!</span>
+                    <a class="btn btn-sm btn-primary" href="{{ url_for('dashboard') }}">Мой кабинет</a>
+                    <a class="btn btn-sm btn-default" href="{{ url_for('logout') }}">Выйти</a>
+                {% else %}
+                    <a class="btn btn-sm btn-primary" href="{{ url_for('login') }}">Войти</a>
+                    или
+                    <a href="{{ url_for('register') }}">Зарегистрироваться</a>
+                {% endif %}
+            </div>
+            
+            <ul class="nav-menu">
+                <li><a href="{{ url_for('home') }}">Главная</a></li>
+                <li>
+                    <a href="#">Помещения</a>
+                    <ul>
+                        <li><a href="{{ url_for('property_list') }}">Все помещения</a></li>
+                        <li><a href="{{ url_for('property_list', type='apartment') }}">Квартиры</a></li>
+                        <li><a href="{{ url_for('property_list', type='office') }}">Офисы</a></li>
+                        <li><a href="{{ url_for('property_list', type='retail') }}">Торговые помещения</a></li>
+                        <li><a href="{{ url_for('property_list', type='warehouse') }}">Склады</a></li>
+                        {% if session.user_id %}
+                        <li><a href="{{ url_for('add_listing') }}">Добавить помещение</a></li>
+                        {% endif %}
+                    </ul>
+                </li>
+                <li>
+                    <a href="#">Аренда</a>
+                    <ul>
+                        <li><a href="{{ url_for('my_rentals') }}">Мои аренды</a></li>
+                        <li><a href="{{ url_for('rental_requests') }}">Заявки на аренду</a></li>
+                    </ul>
+                </li>
+                <li>
+                    <a href="#">Компания</a>
+                    <ul>
+                        <li><a href="{{ url_for('about') }}">О компании</a></li>
+                        <li><a href="{{ url_for('contact') }}">Контакты</a></li>
+                    </ul>
+                </li>
+                <li><a href="{{ url_for('pricing') }}">Тарифы</a></li>
+            </ul>
+        </div>
+    </nav>
+    
+    {% block content %}{% endblock %}
+    
+    <footer class="site-footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-sm-12 col-md-6">
+                    <h6>О компании</h6>
+                    <p class="text-justify">
+                        ТОО «APN-Profit Limited» занимается арендой и эксплуатацией коммерческой недвижимости и жилья с 2015 года.
+                        Главный офис — Астана, филиал — Караганда. Мы предлагаем качественные помещения для развития вашего бизнеса и комфортного проживания.
+                    </p>
+                </div>
+                <div class="col-xs-6 col-md-3">
+                    <h6>Компания</h6>
+                    <ul class="footer-links">
+                        <li><a href="{{ url_for('about') }}">О нас</a></li>
+                        <li><a href="{{ url_for('contact') }}">Контакты</a></li>
+                    </ul>
+                </div>
+                <div class="col-xs-6 col-md-3">
+                    <h6>Популярные разделы</h6>
+                    <ul class="footer-links">
+                        <li><a href="{{ url_for('property_list', type='apartment') }}">Квартиры в аренду</a></li>
+                        <li><a href="{{ url_for('property_list', type='office') }}">Офисы в аренду</a></li>
+                        <li><a href="{{ url_for('property_list', type='retail') }}">Торговые помещения</a></li>
+                    </ul>
+                </div>
+            </div>
+            <hr>
+        </div>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-8 col-sm-6 col-xs-12">
+                    <p class="copyright-text">© 2026 ТОО "APN-Profit Limited". Все права защищены.</p>
+                </div>
+                <div class="col-md-4 col-sm-6 col-xs-12">
+                    <ul class="social-icons">
+                        <li><a class="telegram" href="https://t.me/TheRent_Karaganda" target="_blank"><i class="fa fa-telegram"></i></a></li>
+                        <li><a class="instagram" href="https://www.instagram.com/zatochka.krg" target="_blank"><i class="fa fa-instagram"></i></a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    <a id="scroll-up" href="#"><i class="ti-angle-up"></i></a>
+    
+    <script src="{{ url_for('static', filename='assets/js/app.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='assets/js/custom.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

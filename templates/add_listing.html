@@ -1,0 +1,67 @@
+{% extends "layout.html" %}
+
+{% block title %}Добавить объявление{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 800px; margin-top: 50px;">
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h3 class="mb-0">Добавить новое объявление</h3>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('add_listing') }}">
+                <div class="form-group">
+                    <label for="title">Название *</label>
+                    <input type="text" class="form-control" id="title" name="title" required>
+                </div>
+                <div class="form-group">
+                    <label for="description">Описание</label>
+                    <textarea class="form-control" id="description" name="description" rows="4"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group col-md-6">
+                        <label for="price">Цена (₸/мес) *</label>
+                        <input type="number" class="form-control" id="price" name="price" required>
+                    </div>
+                    <div class="form-group col-md-6">
+                        <label for="rooms">Комнат</label>
+                        <input type="number" class="form-control" id="rooms" name="rooms">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group col-md-6">
+                        <label for="area">Площадь (м²)</label>
+                        <input type="number" step="0.1" class="form-control" id="area" name="area">
+                    </div>
+                    <div class="form-group col-md-6">
+                        <label for="type">Тип помещения</label>
+                        <select class="form-control" id="type" name="type">
+                            <option value="apartment">Квартира</option>
+                            <option value="office">Офис</option>
+                            <option value="retail">Торговое помещение</option>
+                            <option value="warehouse">Склад</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="address">Адрес</label>
+                    <input type="text" class="form-control" id="address" name="address">
+                </div>
+                <div class="form-group">
+                    <label for="city">Город</label>
+                    <select class="form-control" id="city" name="city">
+                        <option value="Караганда">Караганда</option>
+                        <option value="Астана">Астана</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="image_url">URL изображения</label>
+                    <input type="text" class="form-control" id="image_url" name="image_url" placeholder="https://example.com/photo.jpg">
+                </div>
+                <button type="submit" class="btn btn-success">Добавить объявление</button>
+                <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">Отмена</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

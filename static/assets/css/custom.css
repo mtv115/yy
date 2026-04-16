@@ -1,0 +1,54 @@
+.demo-btn-margin .btn{margin-bottom:6px}
+
+.social-icons .telegram a {
+    background: #229ED9;
+    color: white;
+}
+
+/* =============================================
+   Улучшенные карточки помещений (зум + галерея)
+   ============================================= */
+
+.item-block header {
+    position: relative;
+    height: 300px;           /* Высота фото — можно изменить на 280px или 320px */
+    overflow: hidden;
+    border-radius: 6px 6px 0 0;
+}
+
+.item-block img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;       /* Фото заполняет блок без искажений */
+    transition: transform 0.4s ease;
+}
+
+.item-block:hover img {
+    transform: scale(1.12);  /* Плавный зум при наведении мыши */
+}
+
+/* Лёгкое затемнение при наведении (по желанию) */
+.item-block header::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.15);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.item-block:hover header::after {
+    opacity: 1;
+}
+
+/* Указатель, что фото можно увеличить */
+.item-block .zoom-trigger {
+    cursor: zoom-in;
+}
+
+/* Дополнительно: если хотите сделать фото чуть меньше на мобильных */
+@media (max-width: 768px) {
+    .item-block header {
+        height: 240px;
+    }
+}

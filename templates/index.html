@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Аренда коммерческих помещений и жилья в Караганде и Астане - ТОО APN-Profit Limited">
+    <meta name="keywords" content="аренда, коммерческая недвижимость, аренда помещений, Караганда, Астана, офис, магазин, склад, квартира">
+    <title>ТОО APN-Profit Limited | Аренда коммерческих помещений и жилья</title>
+    
+    <!-- Styles -->
+    <link href="{{ url_for('static', filename='assets/css/app.min.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='assets/css/custom.css') }}" rel="stylesheet">
+    
+    <!-- Fonts -->
+    <link href='http://fonts.googleapis.com/css?family=Oswald:100,300,400,500,600,800|Open+Sans:300,400,500,600,700,800|Montserrat:400,700' rel='stylesheet' type='text/css'>
+    
+    <!-- Favicons -->
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <link rel="icon" href="{{ url_for('static', filename='assets/img/favicon.ico') }}">
+
+    <!-- PhotoSwipe для галереи -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/photoswipe@5/dist/photoswipe.css">
+    <script src="https://cdn.jsdelivr.net/npm/photoswipe@5/dist/photoswipe.umd.min.js"></script>
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+</head>
+<body class="nav-on-header">
+    <!-- Navigation bar -->
+    <nav class="navbar">
+        <div class="container">
+            <!-- Logo -->
+            <div class="pull-left">
+                <a class="navbar-toggle" href="#" data-toggle="offcanvas"><i class="ti-menu"></i></a>
+                <div class="logo-wrapper">
+                    <a class="logo" href="{{ url_for('home') }}">
+                        <img src="{{ url_for('static', filename='assets/img/logo.png') }}" alt="APN-Profit Limited">
+                    </a>
+                    <a class="logo-alt" href="{{ url_for('home') }}">
+                        <img src="{{ url_for('static', filename='assets/img/logo-alt.png') }}" alt="APN-Profit Limited">
+                    </a>
+                </div>
+            </div>
+            <!-- END Logo -->
+            
+            <!-- User account -->
+            <div class="pull-right user-login">
+                {% if session.username %}
+                    <span style="color: white; margin-right: 10px;">Привет, {{ session.username }}!</span>
+                    <a class="btn btn-sm btn-primary" href="{{ url_for('dashboard') }}">Мой кабинет</a>
+                    <a class="btn btn-sm btn-default" href="{{ url_for('logout') }}">Выйти</a>
+                {% else %}
+                    <a class="btn btn-sm btn-primary" href="{{ url_for('login') }}">Войти</a>
+                    или
+                    <a href="{{ url_for('register') }}">Зарегистрироваться</a>
+                {% endif %}
+            </div>
+            <!-- END User account -->
+            
+            <!-- Navigation menu -->
+            <ul class="nav-menu">
+                <li><a class="active" href="{{ url_for('home') }}">Главная</a></li>
+                <li>
+                    <a href="#">Помещения</a>
+                    <ul>
+                        <li><a href="{{ url_for('property_list') }}">Все помещения</a></li>
+                        <li><a href="{{ url_for('property_list', type='apartment') }}">Квартиры</a></li>
+                        <li><a href="{{ url_for('property_list', type='office') }}">Офисы</a></li>
+                        <li><a href="{{ url_for('property_list', type='retail') }}">Торговые помещения</a></li>
+                        <li><a href="{{ url_for('property_list', type='warehouse') }}">Склады</a></li>
+                        {% if session.user_id %}
+                        <li><a href="{{ url_for('add_listing') }}">Добавить помещение</a></li>
+                        {% endif %}
+                    </ul>
+                </li>
+                <li>
+                    <a href="#">Аренда</a>
+                    <ul>
+                        <li><a href="{{ url_for('my_rentals') }}">Мои аренды</a></li>
+                        <li><a href="{{ url_for('rental_requests') }}">Заявки на аренду</a></li>
+                    </ul>
+                </li>
+                <li>
+                    <a href="#">Компания</a>
+                    <ul>
+                        <li><a href="{{ url_for('about') }}">О компании</a></li>
+                        <li><a href="{{ url_for('contact') }}">Контакты</a></li>
+                    </ul>
+                </li>
+            </ul>
+            <!-- END Navigation menu -->
+        </div>
+    </nav>
+    <!-- END Navigation bar -->
+    
+    <!-- Site header -->
+    <header class="site-header size-lg text-center" style="background-image: url({{ url_for('static', filename='assets/img/bg-banner2.jpg') }})">
+        <div class="container">
+            <div class="col-xs-12">
+                <br><br>
+                <h1>ТОО "APN-Profit Limited"</h1>
+                <h2>Аренда коммерческих помещений и жилья</h2>
+                <h5 class="font-alt">• Караганда •</h5>
+                <p class="lead">Надёжная аренда по лучшим ценам. Быстро. Удобно. Прозрачно.</p>
+                <br><br><br>
+                <form class="header-job-search" action="{{ url_for('property_list') }}" method="GET">
+                    <div class="input-keyword">
+                        <input type="text" name="search" class="form-control" placeholder="Что ищете? (офис, квартира, магазин, склад...)">
+                    </div>
+                    <div class="input-location">
+                        <input type="text" name="city" class="form-control" placeholder="Город (Караганда, Астана)">
+                    </div>
+                    <div class="btn-search">
+                        <button class="btn btn-primary" type="submit">Найти помещения</button>
+                        <a href="{{ url_for('property_list') }}">Расширенный поиск</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </header>
+    <!-- END Site header -->
+    
+    <!-- Main container -->
+    <main>
+        <!-- Recent properties -->
+        <section class="bg-alt">
+            <div class="container">
+                <header class="section-header">
+                    <span>Актуальные</span>
+                    <h2>Свежие предложения по аренде</h2>
+                    <p>Последние добавленные объекты — выбирайте лучшее для вашего бизнеса или проживания</p>
+                </header>
+                <div class="row item-blocks-condensed">
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="horizontal-scroll" style="display: flex; gap: 20px; overflow-x: auto; padding: 10px 0; scrollbar-width: thin;">
+                                <!-- Карточка 1 -->
+                                <div class="property-card" style="min-width: 280px; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.08);">
+                                    <a href="{{ url_for('property_list') }}" style="text-decoration: none; color: inherit;">
+                                        <img src="{{ url_for('static', filename='assets/img/1.jpg') }}" alt="Квартира" style="width: 100%; height: 200px; object-fit: cover;">
+                                        <div style="padding: 14px;">
+                                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                                <span class="label label-success" style="font-size: 13px;">Квартира</span>
+                                                <span style="color: #00bfff; font-size: 18px;">♥</span>
+                                            </div>
+                                            <h4 style="margin: 0 0 6px; font-size: 16px; font-weight: 600;">1-комнатная квартира</h4>
+                                            <p style="margin: 0 0 10px; color: #555; font-size: 14px;">Караганда, пр. Бухар-Жырау 45</p>
+                                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                                <span style="font-weight: 500; color: #333;"><strong>45 м²</strong></span>
+                                                <span class="price" style="font-size: 17px; font-weight: 700; color: #1e63e9;">120 000 ₸ / мес</span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+                                <!-- Карточка 2 -->
+                                <div class="property-card" style="min-width: 280px; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.08);">
+                                    <a href="{{ url_for('property_list') }}" style="text-decoration: none; color: inherit;">
+                                        <img src="{{ url_for('static', filename='assets/img/2.jpg') }}" alt="Офис" style="width: 100%; height: 200px; object-fit: cover;">
+                                        <div style="padding: 14px;">
+                                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                                <span class="label label-primary" style="font-size: 13px;">Офис</span>
+                                                <span style="color: #00bfff; font-size: 18px;">♥</span>
+                                            </div>
+                                            <h4 style="margin: 0 0 6px; font-size: 16px; font-weight: 600;">Современный офис</h4>
+                                            <p style="margin: 0 0 10px; color: #555; font-size: 14px;">Астана, Жеңіс Даңғылы 1/2</p>
+                                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                                <span style="font-weight: 500; color: #333;"><strong>82 м²</strong></span>
+                                                <span class="price" style="font-size: 17px; font-weight: 700; color: #1e63e9;">195 000 ₸ / мес</span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+                                <!-- Карточка 3 -->
+                                <div class="property-card" style="min-width: 280px; background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.08);">
+                                    <a href="{{ url_for('property_list') }}" style="text-decoration: none; color: inherit;">
+                                        <img src="{{ url_for('static', filename='assets/img/3.jpg') }}" alt="Торговое помещение" style="width: 100%; height: 200px; object-fit: cover;">
+                                        <div style="padding: 14px;">
+                                            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                                                <span class="label label-warning" style="font-size: 13px; background:#ff9800;">Торговое</span>
+                                                <span style="color: #00bfff; font-size: 18px;">♥</span>
+                                            </div>
+                                            <h4 style="margin: 0 0 6px; font-size: 16px; font-weight: 600;">Торговое помещение</h4>
+                                            <p style="margin: 0 0 10px; color: #555; font-size: 14px;">Караганда, ул. Воинов-Интернационалистов 31</p>
+                                            <div style="display: flex; justify-content: space-between; align-items: center;">
+                                                <span style="font-weight: 500; color: #333;"><strong>110 м²</strong></span>
+                                                <span class="price" style="font-size: 17px; font-weight: 700; color: #1e63e9;">280 000 ₸ / мес</span>
+                                            </div>
+                                        </div>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <br><br>
+                    <p class="text-center">
+                        <a class="btn btn-info" href="{{ url_for('property_list') }}">Посмотреть все помещения →</a>
+                    </p>
+                </div>
+            </div>
+        </section>
+        <!-- END Recent properties -->
+        
+        <!-- How it works -->
+        <section>
+            <div class="container">
+                <div class="col-sm-12 col-md-6 hidden-xs hidden-sm">
+                    <br>
+                    <img class="center-block" src="{{ url_for('static', filename='assets/img/how-it-works.png') }}" alt="Как это работает">
+                </div>
+                <div class="col-sm-12 col-md-6">
+                    <header class="section-header text-left">
+                        <span>Процесс</span>
+                        <h2>Как арендовать помещение</h2>
+                    </header>
+                    <p class="lead">
+                        ТОО «APN-Profit Limited» — специализированная компания в сфере аренды коммерческой недвижимости и жилья.
+                    </p>
+                    <p>
+                        Мы предлагаем офисы, торговые помещения, склады и квартиры в Караганде и Астане.
+                        Компания основана в 2015 году. Главный офис — в Астане, филиал — в Караганде.
+                    </p>
+                    <div class="row">
+                        <div class="col-xs-4 text-center">
+                            <h3>1</h3>
+                            <p>Выберите помещение</p>
+                        </div>
+                        <div class="col-xs-4 text-center">
+                            <h3>2</h3>
+                            <p>Оставьте заявку</p>
+                        </div>
+                        <div class="col-xs-4 text-center">
+                            <h3>3</h3>
+                            <p>Подпишите договор онлайн</p>
+                        </div>
+                    </div>
+                    <br><br>
+                    <a class="btn btn-primary" href="{{ url_for('about') }}">Подробнее о компании</a>
+                </div>
+            </div>
+        </section>
+        <!-- END How it works -->
+        
+        <!-- Categories -->
+        <section class="bg-alt">
+            <div class="container">
+                <header class="section-header">
+                    <span>Категории</span>
+                    <h2>Типы помещений</h2>
+                    <p>Выберите подходящий тип недвижимости</p>
+                </header>
+                <div class="category-grid">
+                    <a href="{{ url_for('property_list', type='apartment') }}">
+                        <i class="fa fa-home"></i>
+                        <h6>Квартиры</h6>
+                        <p>Жилые помещения для комфортного проживания</p>
+                    </a>
+                    <a href="{{ url_for('property_list', type='office') }}">
+                        <i class="fa fa-building"></i>
+                        <h6>Офисы</h6>
+                        <p>Бизнес-центры, кабинеты, коворкинги</p>
+                    </a>
+                    <a href="{{ url_for('property_list', type='retail') }}">
+                        <i class="fa fa-shopping-cart"></i>
+                        <h6>Торговые помещения</h6>
+                        <p>Магазины, бутики, точки продаж</p>
+                    </a>
+                    <a href="{{ url_for('property_list', type='warehouse') }}">
+                        <i class="fa fa-truck"></i>
+                        <h6>Склады и ангары</h6>
+                        <p>Складские комплексы, логистика</p>
+                    </a>
+                </div>
+                <p class="text-center">
+                    <a class="btn btn-info" href="{{ url_for('property_list') }}">Все категории</a>
+                </p>
+            </div>
+        </section>
+        <!-- END Categories -->
+        
+        <!-- Newsletter -->
+        <section class="bg-img text-center" style="background-image: url({{ url_for('static', filename='assets/img/bg-facts.jpg') }})">
+            <div class="container">
+                <h2><strong>Будьте в курсе</strong></h2>
+                <h6 class="font-alt">Получайте уведомления о новых объектах в аренду</h6>
+                <br><br>
+                <form class="form-subscribe" action="{{ url_for('subscribe') }}" method="POST">
+                    <div class="input-group">
+                        <input type="email" name="email" class="form-control input-lg" placeholder="Ваш email адрес" required>
+                        <span class="input-group-btn">
+                            <button class="btn btn-success btn-lg" type="submit">Подписаться</button>
+                        </span>
+                    </div>
+                </form>
+            </div>
+        </section>
+        <!-- END Newsletter -->
+    </main>
+    <!-- END Main container -->
+    
+    <!-- Site footer -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-sm-12 col-md-6">
+                    <h6>О компании</h6>
+                    <p class="text-justify">
+                        ТОО «APN-Profit Limited» занимается арендой и эксплуатацией коммерческой недвижимости и жилья с 2015 года.
+                        Главный офис — Астана, филиал — Караганда. Мы предлагаем качественные помещения для развития вашего бизнеса и комфортного проживания.
+                    </p>
+                </div>
+                <div class="col-xs-6 col-md-3">
+                    <h6>Компания</h6>
+                    <ul class="footer-links">
+                        <li><a href="{{ url_for('about') }}">О нас</a></li>
+                        <li><a href="{{ url_for('contact') }}">Контакты</a></li>
+                    </ul>
+                </div>
+                <div class="col-xs-6 col-md-3">
+                    <h6>Популярные разделы</h6>
+                    <ul class="footer-links">
+                        <li><a href="{{ url_for('property_list', type='apartment') }}">Квартиры в аренду</a></li>
+                        <li><a href="{{ url_for('property_list', type='office') }}">Офисы в аренду</a></li>
+                        <li><a href="{{ url_for('property_list', type='retail') }}">Торговые помещения</a></li>
+                    </ul>
+                </div>
+            </div>
+            <hr>
+        </div>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-8 col-sm-6 col-xs-12">
+                    <p class="copyright-text">
+                        © 2026 ТОО "APN-Profit Limited". Все права защищены.
+                    </p>
+                </div>
+                <div class="col-md-4 col-sm-6 col-xs-12">
+                    <ul class="social-icons">
+                        <li><a class="telegram" href="https://t.me/TheRent_Karaganda" target="_blank"><i class="fa fa-telegram"></i></a></li>
+                        <li><a class="instagram" href="https://www.instagram.com/zatochka.krg?igsh=MTh2emk4eHZydnJpdQ==" target="_blank"><i class="fa fa-instagram"></i></a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- Back to top -->
+    <a id="scroll-up" href="#"><i class="ti-angle-up"></i></a>
+
+    <!-- ИИ-АССИСТЕНТ (DeepSeek + Локальная база) -->
+    <div id="ai-widget" style="position:fixed; bottom:20px; right:20px; z-index:10000;">
+        <button onclick="toggleAIChat()"
+                style="background:#00bfff; color:white; border:none; border-radius:50%; width:65px; height:65px; box-shadow:0 4px 15px rgba(0,191,255,0.4); font-size:28px; cursor:pointer; transition:transform 0.3s;">
+            🤖
+        </button>
+    </div>
+
+    <!-- Чат-окно -->
+    <div id="ai-chat-modal" style="display:none; position:fixed; bottom:90px; right:20px; width:400px; height:550px; background:white; border-radius:16px; box-shadow:0 10px 30px rgba(0,0,0,0.3); overflow:hidden; z-index:10001; flex-direction:column;">
+        <div style="background:linear-gradient(135deg, #1e63e9, #00bfff); color:white; padding:15px 20px; font-weight:bold; display:flex; justify-content:space-between; align-items:center;">
+            <div style="display:flex; align-items:center; gap:10px;">
+                <span style="font-size:24px;">🤖</span>
+                <span style="font-size:16px;">ИИ-помощник APN-Profit</span>
+            </div>
+            <div style="display:flex; gap:10px;">
+                <span onclick="clearChatHistory()" style="cursor:pointer; font-size:18px; opacity:0.8;" title="Очистить историю">🗑️</span>
+                <span onclick="toggleAIChat()" style="cursor:pointer; font-size:24px; line-height:1;">&times;</span>
+            </div>
+        </div>
+        
+        <div id="ai-messages" style="flex:1; padding:20px; overflow-y:auto; background:#f8f9fa; display:flex; flex-direction:column;"></div>
+        
+        <div style="padding:15px; border-top:1px solid #eee; background:white;">
+            <div style="display:flex; gap:10px;">
+                <input id="ai-input" type="text" placeholder="Спросите о ценах, типах помещений, документах..."
+                       style="flex:1; padding:12px 15px; border:1px solid #ddd; border-radius:25px; outline:none; font-size:14px;">
+                <button onclick="sendAIMessage()" 
+                        style="background:linear-gradient(135deg, #1e63e9, #00bfff); color:white; border:none; padding:0 20px; border-radius:25px; cursor:pointer; font-size:18px; transition:all 0.3s;">
+                    ➤
+                </button>
+            </div>
+            <div style="font-size:11px; color:#999; text-align:center; margin-top:10px;">
+                Быстрые ответы на вопросы об аренде
+            </div>
+        </div>
+    </div>
+
+    <script>
+    // === НАСТРОЙКИ DeepSeek API ===
+    const DEEPSEEK_API_KEY = "sk-bac222bd8fbd44d2bbd3f6c971e4cde9";
+    const DEEPSEEK_API_URL = "https://api.deepseek.com/v1/chat/completions";
+
+    // === ЛОКАЛЬНАЯ БАЗА ЗНАНИЙ ПО АРЕНДЕ ===
+    function getLocalAnswer(question) {
+        const q = question.toLowerCase().trim();
+        
+        if (q.match(/какие.*помещения|что.*сдаете|типы.*помещений|какую.*недвижимость/)) {
+            return "🏠 Мы предлагаем в аренду:\n\n• 🏢 Квартиры (1-комнатные, 2-комнатные и более)\n• 💼 Офисы (разной площади)\n• 🛍️ Торговые помещения\n• 📦 Склады и складские комплексы\n\nВсе объекты расположены в Караганде и Астане.";
+        }
+        if (q.match(/сколько.*стоит|цена|стоимость|прайс|ценник/)) {
+            return "💰 Ориентировочные цены аренды:\n\n• Квартира 1-комнатная: от 120 000 ₸/мес\n• Квартира 2-комнатная: от 180 000 ₸/мес\n• Офис (до 50 м²): от 150 000 ₸/мес\n• Офис (от 50 м²): от 250 000 ₸/мес\n• Торговое помещение: от 280 000 ₸/мес\n• Склад: от 200 000 ₸/мес\n\nТочная цена зависит от площади, состояния и локации. Посмотрите актуальные объявления на сайте!";
+        }
+        if (q.match(/документ|какие.*нужны|что.*нужно|паспорт|иин|договор/)) {
+            return "📄 Для заключения договора аренды потребуются:\n\nДля физических лиц:\n• Удостоверение личности (паспорт)\n• ИИН\n\nДля юридических лиц:\n• Учредительные документы\n• Свидетельство о регистрации\n• Доверенность (если не руководитель)\n\nВсе договоры составляются нашим юридическим отделом.";
+        }
+        if (q.match(/контакт|телефон|позвонить|связаться|как.*связаться|email|почта/)) {
+            return "📞 Наши контакты:\n\n• Телефон: +7 707 353 4717\n• Email: saabtec@gmail.com\n• Telegram: @TheRent_Karaganda\n• Instagram: @zatochka.krg\n\nРежим работы: Пн-Пт 9:00-18:00, Сб 10:00-15:00";
+        }
+        if (q.match(/о компании|кто вы|чем занимаетесь|apn-profit/)) {
+            return "🏢 ТОО «APN-Profit Limited» — компания, специализирующаяся на аренде коммерческих помещений и жилья.\n\n• Основана в 2015 году\n• Главный офис в Астане, филиал в Караганде\n• Работаем с физическими и юридическими лицами\n• Предоставляем полное сопровождение сделок";
+        }
+        if (q.match(/как.*арендовать|процесс|пошагово|что.*делать|алгоритм/)) {
+            return "📋 Процесс аренды помещения:\n\n1️⃣ Выберите помещение на нашем сайте\n2️⃣ Оставьте заявку на аренду\n3️⃣ Наш менеджер свяжется с вами\n4️⃣ Осмотр помещения (по желанию)\n5️⃣ Подписание договора\n6️⃣ Внесение оплаты и заселение\n\nЭто быстро, удобно и прозрачно!";
+        }
+        if (q.match(/скидка|акция|спецпредложение|дешевле|уступка/)) {
+            return "🎯 Акции и спецпредложения:\n\n• При аренде от 6 месяцев — скидка 5%\n• При аренде от 12 месяцев — скидка 10%\n• Для новых клиентов — бесплатная консультация\n\nАктуальные акции уточняйте у менеджеров!";
+        }
+        if (q.match(/залог|депозит|страховой|депозитный/)) {
+            return "💰 Залог (депозит) составляет обычно 1 месяц аренды. Залог возвращается при выезде, если помещение не повреждено и нет задолженности по оплате.";
+        }
+        if (q.match(/коммунал|счет|электричество|вода|отопление|кв[аи]|платеж/)) {
+            return "💡 Коммунальные платежи:\n\n• Обычно оплачиваются отдельно по счетчикам\n• В некоторых объектах включены в стоимость аренды\n• Точные условия указываются в договоре\n\nУточняйте детали по конкретному объекту!";
+        }
+        if (q.match(/парковка|машина|авто|паркинг|стоянка/)) {
+            return "🅿️ Парковка:\n\n• У большинства объектов есть парковка\n• Для офисных и торговых помещений — обычно бесплатная\n• Для жилых комплексов — возможна платная парковка\n\nУточняйте наличие парковки при просмотре объекта!";
+        }
+        if (q.match(/привет|здравствуйте|добрый день|доброе утро|добрый вечер|hi|hello/)) {
+            return "Здравствуйте! 👋\n\nЯ ИИ-помощник компании APN-Profit Limited. Рад помочь вам!\n\nМогу рассказать о:\n• 🏠 Типах помещений\n• 💰 Ценах аренды\n• 📄 Необходимых документах\n• 📍 Локациях (Караганда, Астана)\n• 📞 Контактах\n\nЗадавайте любые вопросы!";
+        }
+        return null;
+    }
+
+    const SYSTEM_PROMPT = `Ты - ИИ-помощник компании APN-Profit Limited, которая занимается арендой коммерческих помещений и жилья в Караганде и Астане. Ты дружелюбный, профессиональный и готов помочь с любыми вопросами.
+
+О компании:
+- Полное название: ТОО «APN-Profit Limited» (АПН-Профит Лимитед)
+- Основана в 2015 году
+- Основные города: Караганда и Астана
+- Услуги: аренда квартир, офисов, торговых помещений, складов
+- Контакты: +7 707 353 4717, saabtec@gmail.com, Telegram: @TheRent_Karaganda
+
+Отвечай на русском языке кратко, понятно и по делу. Будь полезным.`;
+
+    async function sendToDeepSeek(message) {
+        try {
+            const response = await fetch(DEEPSEEK_API_URL, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": `Bearer ${DEEPSEEK_API_KEY}`
+                },
+                body: JSON.stringify({
+                    model: "deepseek-chat",
+                    messages: [
+                        { role: "system", content: SYSTEM_PROMPT },
+                        { role: "user", content: message }
+                    ],
+                    temperature: 0.7,
+                    max_tokens: 1000,
+                    stream: false
+                })
+            });
+            
+            const data = await response.json();
+            if (data.error) {
+                console.error("DeepSeek API Error:", data.error);
+                return "Извините, я не могу ответить на этот вопрос сейчас. Пожалуйста, свяжитесь с нами по телефону +7 707 353 4717.";
+            }
+            if (data.choices && data.choices[0] && data.choices[0].message) {
+                return data.choices[0].message.content;
+            }
+            return "Извините, я не смог обработать ваш запрос. Пожалуйста, переформулируйте вопрос.";
+        } catch (error) {
+            console.error("DeepSeek API Error:", error);
+            return "Извините, сервер временно недоступен. Пожалуйста, свяжитесь с нами по телефону +7 707 353 4717.";
+        }
+    }
+
+    async function getAnswer(question) {
+        const localAnswer = getLocalAnswer(question);
+        if (localAnswer) return localAnswer;
+        return await sendToDeepSeek(question);
+    }
+
+    function toggleAIChat() {
+        const modal = document.getElementById('ai-chat-modal');
+        if (modal.style.display === 'flex') {
+            modal.style.display = 'none';
+        } else {
+            modal.style.display = 'flex';
+            if (document.getElementById('ai-messages').children.length === 0) {
+                addAIMessage("Здравствуйте! 👋\n\nЯ ИИ-помощник компании **APN-Profit Limited**.\n\nВыберите один из популярных вопросов или задайте свой:", 'ai');
+                addQuestionButtons();
+            }
+        }
+    }
+
+    function addQuestionButtons() {
+        const container = document.getElementById('ai-messages');
+        const questions = [
+            "🏠 Какие помещения сдаются?",
+            "💰 Сколько стоит аренда?",
+            "📄 Какие нужны документы?",
+            "📞 Как с вами связаться?"
+        ];
+        const div = document.createElement('div');
+        div.style.marginBottom = '15px';
+        div.style.display = 'flex';
+        div.style.flexWrap = 'wrap';
+        div.style.gap = '10px';
+        div.style.justifyContent = 'flex-start';
+        questions.forEach(q => {
+            const btn = document.createElement('button');
+            btn.textContent = q;
+            btn.style.background = '#e3f2fd';
+            btn.style.border = '1px solid #1e63e9';
+            btn.style.borderRadius = '20px';
+            btn.style.padding = '8px 16px';
+            btn.style.cursor = 'pointer';
+            btn.style.fontSize = '13px';
+            btn.style.color = '#1e63e9';
+            btn.style.transition = '0.2s';
+            btn.onmouseover = () => { btn.style.background = '#1e63e9'; btn.style.color = 'white'; };
+            btn.onmouseout = () => { btn.style.background = '#e3f2fd'; btn.style.color = '#1e63e9'; };
+            btn.onclick = () => {
+                const input = document.getElementById('ai-input');
+                input.value = q.replace(/^[^\s]+\s/, '');
+                sendAIMessage();
+            };
+            div.appendChild(btn);
+        });
+        container.appendChild(div);
+        container.scrollTop = container.scrollHeight;
+    }
+
+    function addAIMessage(text, sender) {
+        const container = document.getElementById('ai-messages');
+        const div = document.createElement('div');
+        div.style.marginBottom = '15px';
+        div.style.maxWidth = '85%';
+        div.style.wordWrap = 'break-word';
+        div.style.lineHeight = '1.5';
+        
+        if (sender === 'ai') {
+            div.style.alignSelf = 'flex-start';
+            div.style.background = '#e3f2fd';
+            div.style.borderRadius = '18px 18px 18px 4px';
+            div.style.padding = '12px 16px';
+            let formattedText = text.replace(/\n/g, '<br>');
+            formattedText = formattedText.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            div.innerHTML = `<strong style="color:#1e63e9;">🤖 APN-Помощник</strong><br>${formattedText}`;
+        } else {
+            div.style.alignSelf = 'flex-end';
+            div.style.background = 'linear-gradient(135deg, #1e63e9, #00bfff)';
+            div.style.color = 'white';
+            div.style.borderRadius = '18px 18px 4px 18px';
+            div.style.padding = '12px 16px';
+            div.textContent = text;
+        }
+        container.appendChild(div);
+        container.scrollTop = container.scrollHeight;
+    }
+
+    let chatHistory = [];
+
+    async function sendAIMessage() {
+        const input = document.getElementById('ai-input');
+        const text = input.value.trim();
+        if (!text) return;
+        
+        addAIMessage(text, 'user');
+        chatHistory.push({ role: 'user', content: text });
+        input.value = '';
+        
+        const loadingId = 'loading-' + Date.now();
+        const container = document.getElementById('ai-messages');
+        const loadingDiv = document.createElement('div');
+        loadingDiv.id = loadingId;
+        loadingDiv.style.alignSelf = 'flex-start';
+        loadingDiv.style.background = '#e3f2fd';
+        loadingDiv.style.borderRadius = '18px 18px 18px 4px';
+        loadingDiv.style.padding = '12px 16px';
+        loadingDiv.style.display = 'flex';
+        loadingDiv.style.alignItems = 'center';
+        loadingDiv.style.gap = '8px';
+        loadingDiv.innerHTML = `
+            <strong style="color:#1e63e9;">🤖 APN-Помощник</strong>
+            <span style="display:flex; gap:3px;">
+                <span style="width:6px; height:6px; background:#999; border-radius:50%; animation: bounce 1.4s infinite ease-in-out both; animation-delay: -0.32s;"></span>
+                <span style="width:6px; height:6px; background:#999; border-radius:50%; animation: bounce 1.4s infinite ease-in-out both; animation-delay: -0.16s;"></span>
+                <span style="width:6px; height:6px; background:#999; border-radius:50%; animation: bounce 1.4s infinite ease-in-out both;"></span>
+            </span>
+        `;
+        container.appendChild(loadingDiv);
+        container.scrollTop = container.scrollHeight;
+        
+        if (!document.querySelector('#bounce-style')) {
+            const style = document.createElement('style');
+            style.id = 'bounce-style';
+            style.textContent = `
+                @keyframes bounce {
+                    0%, 80%, 100% { transform: scale(0); opacity: 0.5; }
+                    40% { transform: scale(1); opacity: 1; }
+                }
+            `;
+            document.head.appendChild(style);
+        }
+        
+        const reply = await getAnswer(text);
+        const loadingElement = document.getElementById(loadingId);
+        if (loadingElement) loadingElement.remove();
+        
+        addAIMessage(reply, 'ai');
+        chatHistory.push({ role: 'assistant', content: reply });
+        saveChatHistory();
+    }
+
+    document.getElementById('ai-input')?.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') sendAIMessage();
+    });
+
+    function saveChatHistory() {
+        localStorage.setItem('chat_history_apn', JSON.stringify(chatHistory));
+    }
+
+    function loadChatHistory() {
+        const history = localStorage.getItem('chat_history_apn');
+        if (history) {
+            try {
+                chatHistory = JSON.parse(history);
+                const container = document.getElementById('ai-messages');
+                container.innerHTML = '';
+                for (const msg of chatHistory) {
+                    const div = document.createElement('div');
+                    div.style.marginBottom = '15px';
+                    div.style.maxWidth = '85%';
+                    div.style.wordWrap = 'break-word';
+                    div.style.lineHeight = '1.5';
+                    if (msg.role === 'assistant') {
+                        div.style.alignSelf = 'flex-start';
+                        div.style.background = '#e3f2fd';
+                        div.style.borderRadius = '18px 18px 18px 4px';
+                        div.style.padding = '12px 16px';
+                        let formattedText = msg.content.replace(/\n/g, '<br>');
+                        formattedText = formattedText.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                        div.innerHTML = `<strong style="color:#1e63e9;">🤖 APN-Помощник</strong><br>${formattedText}`;
+                    } else {
+                        div.style.alignSelf = 'flex-end';
+                        div.style.background = 'linear-gradient(135deg, #1e63e9, #00bfff)';
+                        div.style.color = 'white';
+                        div.style.borderRadius = '18px 18px 4px 18px';
+                        div.style.padding = '12px 16px';
+                        div.textContent = msg.content;
+                    }
+                    container.appendChild(div);
+                }
+                container.scrollTop = container.scrollHeight;
+            } catch(e) {}
+        }
+    }
+
+    function clearChatHistory() {
+        chatHistory = [];
+        localStorage.removeItem('chat_history_apn');
+        document.getElementById('ai-messages').innerHTML = '';
+        addAIMessage("История очищена! Чем могу помочь?", 'ai');
+        addQuestionButtons();
+    }
+
+    document.addEventListener('DOMContentLoaded', loadChatHistory);
+    </script>
+</body>
+</html>

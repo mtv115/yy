@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="APN-Profit Limited — аренда и субаренда жилой и коммерческой недвижимости в Казахстане">
+    <meta name="keywords" content="аренда недвижимости, Астана, субаренда, коммерческая недвижимость, APN-Profit">
+    <title>APN-Profit Limited — О компании</title>
+    
+    <!-- Styles -->
+    <link href="{{ url_for('static', filename='assets/css/app.min.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='assets/css/custom.css') }}" rel="stylesheet">
+    
+    <!-- Fonts -->
+    <link href='http://fonts.googleapis.com/css?family=Raleway:100,300,400,500,600,800%7COpen+Sans:300,400,500,600,700,800%7CMontserrat:400,700' rel='stylesheet' type='text/css'>
+    
+    <!-- Favicons -->
+    <link rel="apple-touch-icon" href="{{ url_for('static', filename='apple-touch-icon.png') }}">
+    <link rel="icon" href="{{ url_for('static', filename='assets/img/favicon.ico') }}">
+    
+    <!-- Дополнительные иконки (Font Awesome) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    
+    <style>
+        .service-box, .feature-box, .team-member {
+            text-align: center;
+            padding: 30px 20px;
+            background: white;
+            border-radius: 12px;
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin-bottom: 30px;
+        }
+        .service-box:hover, .feature-box:hover, .team-member:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+        .service-box i, .feature-box i, .team-member i {
+            margin-bottom: 20px;
+            color: #1e63e9;
+        }
+        .mt-30 { margin-top: 30px; }
+        .mt-40 { margin-top: 40px; }
+        .mt-50 { margin-top: 50px; }
+        .mb-5 { margin-bottom: 5px; }
+        .contact-info li {
+            margin-bottom: 15px;
+        }
+        .contact-info i {
+            width: 30px;
+            color: #1e63e9;
+        }
+        .page-header {
+            padding: 80px 0;
+            background-size: cover;
+            background-position: center;
+            color: #3d444c;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        .page-header h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+        .section {
+            padding: 60px 0;
+        }
+        .bg-alt {
+            background-color: #f8f9fa;
+        }
+        .lead {
+            font-size: 18px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body class="nav-on-header">
+    
+    <!-- Navigation bar -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="pull-left">
+                <a class="navbar-toggle" href="#" data-toggle="offcanvas"><i class="ti-menu"></i></a>
+                <div class="logo-wrapper">
+                    <a class="logo" href="{{ url_for('home') }}">
+                        <img src="{{ url_for('static', filename='assets/img/logo.png') }}" alt="APN-Profit">
+                    </a>
+                    <a class="logo-alt" href="{{ url_for('home') }}">
+                        <img src="{{ url_for('static', filename='assets/img/logo-alt.png') }}" alt="APN-Profit">
+                    </a>
+                </div>
+            </div>
+            
+            <!-- User account -->
+            <div class="pull-right user-login">
+                {% if session.username %}
+                    <span style="color: white; margin-right: 10px;">Привет, {{ session.username }}!</span>
+                    <a class="btn btn-sm btn-primary" href="{{ url_for('dashboard') }}">Мой кабинет</a>
+                    <a class="btn btn-sm btn-default" href="{{ url_for('logout') }}">Выйти</a>
+                {% else %}
+                    <a class="btn btn-sm btn-primary" href="{{ url_for('login') }}">Войти</a>
+                    или
+                    <a href="{{ url_for('register') }}">Зарегистрироваться</a>
+                {% endif %}
+            </div>
+            
+            <!-- Navigation menu -->
+            <ul class="nav-menu">
+                <li><a href="{{ url_for('home') }}">Главная</a></li>
+                <li>
+                    <a href="#">Помещения</a>
+                    <ul>
+                        <li><a href="{{ url_for('property_list') }}">Все помещения</a></li>
+                        <li><a href="{{ url_for('property_list', type='apartment') }}">Квартиры</a></li>
+                        <li><a href="{{ url_for('property_list', type='office') }}">Офисы</a></li>
+                        <li><a href="{{ url_for('property_list', type='retail') }}">Торговые помещения</a></li>
+                        <li><a href="{{ url_for('property_list', type='warehouse') }}">Склады</a></li>
+                        {% if session.user_id %}
+                        <li><a href="{{ url_for('add_listing') }}">Добавить помещение</a></li>
+                        {% endif %}
+                    </ul>
+                </li>
+                <li>
+                    <a href="#">Аренда</a>
+                    <ul>
+                        <li><a href="{{ url_for('my_rentals') }}">Мои аренды</a></li>
+                        <li><a href="{{ url_for('rental_requests') }}">Заявки на аренду</a></li>
+                    </ul>
+                </li>
+                <li>
+                    <a href="#" class="active">Компания</a>
+                    <ul>
+                        <li><a href="{{ url_for('about') }}">О компании</a></li>
+                        <li><a href="{{ url_for('contact') }}">Контакты</a></li>
+                    </ul>
+                </li>
+                
+            </ul>
+            <!-- END Navigation menu -->
+        </div>
+    </nav>
+
+    <!-- Site header -->
+    <header class="page-header" style="background-image: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url({{ url_for('static', filename='assets/img/2fonpage-about.jpg') }});">
+        <div class="container text-center">
+            <h1>О компании</h1>
+            <p class="lead">ТОО APN-Profit Limited — надежный партнер в сфере аренды недвижимости с 2015 года</p>
+        </div>
+    </header>
+
+    <!-- Main container -->
+    <main>
+        <!-- О компании -->
+        <section class="section">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-10 col-md-offset-1">
+                        <p class="lead"><strong>Товарищество с ограниченной ответственностью «APN-Profit Limited» (АПН-Профит Лимитед)</strong> — это динамично развивающаяся компания, специализирующаяся на аренде, субаренде и эксплуатации недвижимости различного назначения.</p>
+                        <p>Компания зарегистрирована в Республике Казахстан и осуществляет свою деятельность с 2015 года. За годы работы мы сформировали устойчивую деловую репутацию, расширили портфель объектов и выстроили эффективную систему взаимодействия с клиентами и партнерами.</p>
+                        <p><strong>Наша основная цель</strong> — предоставить удобные, доступные и надежные решения в сфере аренды жилых и коммерческих помещений.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Наша деятельность -->
+        <section class="bg-alt">
+            <div class="container">
+                <header class="section-header text-center">
+                    <h2>Наша деятельность</h2>
+                    <p>Мы предлагаем полный спектр услуг в области недвижимости</p>
+                </header>
+                
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="service-box">
+                            <i class="fa fa-home fa-3x"></i>
+                            <h5>Аренда жилых помещений</h5>
+                            <p>Квартиры, дома, комнаты для комфортного проживания</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="service-box">
+                            <i class="fa fa-building fa-3x"></i>
+                            <h5>Аренда коммерческой недвижимости</h5>
+                            <p>Офисы, магазины, склады для вашего бизнеса</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="service-box">
+                            <i class="fa fa-exchange fa-3x"></i>
+                            <h5>Субаренда объектов</h5>
+                            <p>Гибкие условия субаренды для временных потребностей</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row mt-30">
+                    <div class="col-md-6">
+                        <div class="service-box">
+                            <i class="fa fa-wrench fa-3x"></i>
+                            <h5>Эксплуатация и техническое обслуживание зданий</h5>
+                            <p>Профессиональное обслуживание и ремонт объектов</p>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="service-box">
+                            <i class="fa fa-key fa-3x"></i>
+                            <h5>Сопровождение сделок «под ключ»</h5>
+                            <p>Полное юридическое и техническое сопровождение</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <p class="text-center mt-40 lead">Благодаря налаженным бизнес-процессам и четкой логистике, мы обеспечиваем быстрое оформление сделок и высокий уровень сервиса для каждого клиента.</p>
+            </div>
+        </section>
+
+        <!-- Организационная структура -->
+        <section>
+            <div class="container">
+                <h2 class="text-center mb-5">Организационная структура</h2>
+                <p class="text-center lead">В компании применяется линейно-функциональная структура управления, которая обеспечивает четкое распределение обязанностей и эффективное управление ресурсами.</p>
+                
+                <div class="row mt-50">
+                    <div class="col-sm-6 col-md-3">
+                        <div class="team-member text-center">
+                            <i class="fa fa-balance-scale fa-4x"></i>
+                            <h5>Юридический отдел</h5>
+                            <p>Правовая защита, подготовка договоров, юридическое сопровождение сделок</p>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-md-3">
+                        <div class="team-member text-center">
+                            <i class="fa fa-handshake-o fa-4x"></i>
+                            <h5>Отдел аренды</h5>
+                            <p>Поиск арендаторов, взаимодействие с клиентами, сопровождение сделок</p>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-md-3">
+                        <div class="team-member text-center">
+                            <i class="fa fa-calculator fa-4x"></i>
+                            <h5>Бухгалтерия и финансовый контроль</h5>
+                            <p>Учет, отчетность, налоговые обязательства, финансовый анализ</p>
+                        </div>
+                    </div>
+                    <div class="col-sm-6 col-md-3">
+                        <div class="team-member text-center">
+                            <i class="fa fa-cogs fa-4x"></i>
+                            <h5>Технический отдел</h5>
+                            <p>Эксплуатация объектов, ремонт, обеспечение комфорта арендаторов</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Наши преимущества -->
+        <section class="bg-alt">
+            <div class="container">
+                <header class="section-header text-center">
+                    <h2>Наши преимущества</h2>
+                    <p>Почему выбирают нас</p>
+                </header>
+                
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="feature-box">
+                            <i class="fa fa-shield fa-2x"></i>
+                            <h5>Надежность и опыт</h5>
+                            <p>Работаем на рынке с 2015 года, более 15 000 успешных сделок</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="feature-box">
+                            <i class="fa fa-th-large fa-2x"></i>
+                            <h5>Широкий выбор объектов</h5>
+                            <p>Большой портфель жилой и коммерческой недвижимости в Караганде и Астане</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="feature-box">
+                            <i class="fa fa-eye fa-2x"></i>
+                            <h5>Прозрачные условия</h5>
+                            <p>Честное и открытое сотрудничество без скрытых комиссий</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="feature-box">
+                            <i class="fa fa-clock-o fa-2x"></i>
+                            <h5>Оперативность</h5>
+                            <p>Быстрое оформление сделок, ответ в течение 24 часов</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="feature-box">
+                            <i class="fa fa-users fa-2x"></i>
+                            <h5>Профессиональная команда</h5>
+                            <p>Опытные специалисты в области недвижимости и юриспруденции</p>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="feature-box">
+                            <i class="fa fa-thumbs-up fa-2x"></i>
+                            <h5>Комплексный подход</h5>
+                            <p>Полное обслуживание клиента от поиска до подписания договора</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Контакты и миссия -->
+        <section>
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-7">
+                        <h2>Контактная информация</h2>
+                        <ul class="list-unstyled contact-info" style="font-size: 1.1em; line-height: 2.2;">
+                            <li><i class="fa fa-map-marker"></i> <strong>Адрес:</strong> г. Караганда, ул. Воинов-Интернационалистов, 31</li>
+                            <li><i class="fa fa-phone"></i> <strong>Телефон:</strong> +7 707 353 4717</li>
+                            <li><i class="fa fa-envelope"></i> <strong>Email:</strong> saabtec@gmail.com</li>
+                            <li><i class="fa fa-telegram"></i> <strong>Telegram:</strong> <a href="https://t.me/TheRent_Karaganda" target="_blank">@TheRent_Karaganda</a></li>
+                            <li><i class="fa fa-instagram"></i> <strong>Instagram:</strong> <a href="https://www.instagram.com/zatochka.krg" target="_blank">@zatochka.krg</a></li>
+                        </ul>
+                    </div>
+                    
+                    <div class="col-md-5">
+                        <h2>Наша миссия</h2>
+                        <p class="lead">Мы стремимся сделать рынок аренды недвижимости более удобным, прозрачным и доступным, обеспечивая клиентов качественными решениями и высоким уровнем сервиса.</p>
+                        <div class="well" style="margin-top: 30px;">
+                            <h4>Часы работы:</h4>
+                            <p><strong>Пн-Пт:</strong> 9:00 - 18:00<br>
+                            <strong>Сб:</strong> 10:00 - 15:00<br>
+                            <strong>Вс:</strong> Выходной</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Site footer -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="row">
+                <div class="col-sm-12 col-md-6">
+                    <h6>О компании</h6>
+                    <p class="text-justify">
+                        ТОО «APN-Profit Limited» занимается арендой и эксплуатацией коммерческой недвижимости и жилья с 2015 года.
+                        Главный офис — Астана, филиал — Караганда. Мы предлагаем качественные помещения для развития вашего бизнеса и комфортного проживания.
+                    </p>
+                </div>
+                <div class="col-xs-6 col-md-3">
+                    <h6>Компания</h6>
+                    <ul class="footer-links">
+                        <li><a href="{{ url_for('about') }}">О нас</a></li>
+                        <li><a href="{{ url_for('contact') }}">Контакты</a></li>
+                    </ul>
+                </div>
+                <div class="col-xs-6 col-md-3">
+                    <h6>Популярные разделы</h6>
+                    <ul class="footer-links">
+                        <li><a href="{{ url_for('property_list', type='apartment') }}">Квартиры в аренду</a></li>
+                        <li><a href="{{ url_for('property_list', type='office') }}">Офисы в аренду</a></li>
+                        <li><a href="{{ url_for('property_list', type='retail') }}">Торговые помещения</a></li>
+                    </ul>
+                </div>
+            </div>
+            <hr>
+        </div>
+        <div class="container">
+            <div class="row">
+                <div class="col-md-8 col-sm-6 col-xs-12">
+                    <p class="copyright-text">
+                        © 2026 ТОО "APN-Profit Limited". Все права защищены.
+                    </p>
+                </div>
+                <div class="col-md-4 col-sm-6 col-xs-12">
+                    <ul class="social-icons">
+                        <li><a class="telegram" href="https://t.me/TheRent_Karaganda" target="_blank"><i class="fa fa-telegram"></i></a></li>
+                        <li><a class="instagram" href="https://www.instagram.com/zatochka.krg?igsh=MTh2emk4eHZydnJpdQ==" target="_blank"><i class="fa fa-instagram"></i></a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='assets/js/app.min.js') }}"></script>
+    <script src="{{ url_for('static', filename='assets/js/custom.js') }}"></script>
+    
+    <script>
+        // Плавная прокрутка к якорям
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+        
+        // Анимация появления элементов при скролле
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+        
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+        
+        document.querySelectorAll('.service-box, .feature-box, .team-member').forEach(el => {
+            el.style.opacity = '0';
+            el.style.transform = 'translateY(30px)';
+            el.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(el);
+        });
+    </script>
+</body>
+</html>
